@@ -1,0 +1,9 @@
+{
+  "id": "tasktrail",
+  "name": "TaskTrail",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "Local-first task trail: links task, evidence, owner, due date and stale status; ends in one next action.",
+  "author": "TaskTrail",
+  "isDesktopOnly": true
+}

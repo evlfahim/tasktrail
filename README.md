@@ -39,3 +39,21 @@ npm run web   # builds core + web, serves on http://127.0.0.1:4173
 ```
 
 Shows a board of tasks (status pills, owner, due date, project, stale badges, evidence), filters by status/owner/project/stale, due-date/stale/title sorting, color-coded stale badges (overdue/untouched/waiting) and a one-next-action hero panel. API: `/api/tasks`, `/api/next`, `/api/stale`, `POST /api/tasks/:id/evidence`, `POST /api/tasks/:id/owner`. Cards have inline owner/evidence editors. Vault defaults to `./tasks` (override with `VAULT_DIR`).
+
+## Obsidian plugin
+
+The core is a framework-free package (`core/`) that the Obsidian plugin bundles.
+
+### Build
+```bash
+npm run plugin:build   # bundles plugin/src/main.ts -> plugin/main.js (esbuild, obsidian external)
+```
+
+### Install
+Copy `plugin/main.js`, `plugin/manifest.json` and `plugin/styles.css` into your vault's
+`.obsidian/plugins/tasktrail/` folder, then enable "TaskTrail" in Settings → Community plugins.
+
+### Usage
+- Command palette: **TaskTrail: Next action** (or ribbon icon) — shows the single next action as a notice.
+- Sidebar view "TaskTrail" — hero panel with the next action plus the open-task list with stale badges.
+- Tasks are read from the vault's `tasks/` folder (same layout as the CLI/web).

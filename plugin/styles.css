@@ -1,0 +1,8 @@
+.tasktrail-view { padding: 8px; }
+.tasktrail-hero { background: var(--background-secondary); border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+.tasktrail-hero h2 { margin: 0 0 6px; font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+.tasktrail-next { font-size: 1.05em; font-weight: 600; margin: 0 0 4px; }
+.tasktrail-task { color: var(--text-muted); margin: 0; }
+.tasktrail-stale { color: var(--color-orange, #e0a030); font-size: 0.85em; }
+.tasktrail-list { list-style: none; padding: 0; margin: 0; }
+.tasktrail-list li { padding: 6px 4px; border-bottom: 1px solid var(--background-modifier-border); }
