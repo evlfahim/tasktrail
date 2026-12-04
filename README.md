@@ -29,3 +29,11 @@ Local-first task trail: every task links to evidence, owner, due date and stale 
 - `tasktrail stale [--stale-days N] [--vault dir]` — lists open tasks that are overdue, untouched for N days (default 7), or waiting on an owner
 
 Vault defaults to `./tasks` or `$TASKTRAIL_VAULT`.
+
+## Web dashboard
+
+```bash
+npm run web   # builds core + web, serves on http://127.0.0.1:4173
+```
+
+Shows a board of tasks (status pills, owner, due date, project, stale badges, evidence), filters by status/owner/project/stale, and a one-next-action hero panel. API: `/api/tasks`, `/api/next`, `/api/stale`. Vault defaults to `./tasks` (override with `VAULT_DIR`).
