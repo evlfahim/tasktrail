@@ -34,7 +34,7 @@ Wrap the core package as an Obsidian plugin: main.js imports the compiled core, 
 - [x] 5. Implement stale detection (overdue, stale-days, waiting-on-owner) with tests
 - [x] 6. Implement JSON export/import and round-trip test
 - [x] 7. Build local web dashboard (localhost server + Vite/React) showing board, filters, and one-next-action hero
-- [ ] 8. Wire web UI to core via a tiny local API; verify list/filter/next in browser
+- [x] 8. Wire web UI to core via a tiny local API; verify list/filter/next in browser
 - [ ] 9. Add evidence linking (file paths/URLs) and owner assignment to CLI and web
 - [ ] 10. Add stale badges and due-date sorting to web UI; verify with sample vault
 - [ ] 11. Package core as a plugin-ready module; add Obsidian plugin skeleton (manifest.json, main.js, styles.css)

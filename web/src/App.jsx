@@ -2,16 +2,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-function staleReasons(t, todayStr) {
-  if (t.status !== 'open') return [];
-  const reasons = [];
-  if (t.due && t.due < todayStr) reasons.push(`overdue by ${Math.round((Date.parse(todayStr) - Date.parse(t.due)) / 86400000)}d`);
-  const untouched = Math.round((Date.parse(todayStr) - Date.parse(t.updated)) / 86400000);
-  if (untouched >= 7) reasons.push(`untouched for ${untouched}d`);
-  if (t.waitingOn) reasons.push(`waiting on ${t.waitingOn}`);
-  return reasons;
-}
-
 export default function App() {
   const [tasks, setTasks] = useState([]);
   const [next, setNext] = useState(null);
@@ -34,7 +24,7 @@ export default function App() {
     if (filterStatus !== 'all' && task.status !== filterStatus) return false;
     if (filterOwner && task.owner !== filterOwner) return false;
     if (filterProject && task.project !== filterProject) return false;
-    if (filterStale && staleReasons(task, t).length === 0) return false;
+    if (filterStale && (task.reasons || []).length === 0) return false;
     return true;
   }).sort((a, b) => (a.due ?? '9999').localeCompare(b.due ?? '9999'));
 
@@ -82,7 +72,7 @@ export default function App() {
 
       <section className="board">
         {filtered.map(task => {
-          const reasons = staleReasons(task, t);
+          const reasons = task.reasons || [];
           return (
             <article key={task.id} className={`card status-${task.status}`}>
               <div className="card-top">

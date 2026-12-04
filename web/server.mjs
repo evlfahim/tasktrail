@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, extname, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { listTasks, staleTasks, staleReasons } from '../dist/core/src/index.js';
+import { listTasks, staleTasks, staleReasons, pickNextAction } from '../dist/core/src/index.js';
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
 const root = join(__dirname, '..');
@@ -19,32 +19,17 @@ function send(res, status, body, type = 'application/json') {
   res.end(data);
 }
 
-function nextAction(tasks) {
-  const today = new Date().toISOString().slice(0, 10);
-  const open = tasks.filter(t => t.status === 'open');
-  if (open.length === 0) return null;
-  const scored = open.map(t => {
-    const reasons = staleReasons(t, { today });
-    const overdueDays = t.due && t.due < today ? Math.round((Date.parse(today) - Date.parse(t.due)) / 86400000) : 0;
-    const dueScore = t.due ? (t.due < today ? 1000 + overdueDays : 500 - Math.round((Date.parse(t.due) - Date.parse(today)) / 86400000)) : 0;
-    return { t, score: dueScore + reasons.length * 50 };
-  });
-  scored.sort((a, b) => b.score - a.score || (a.t.due ?? '9999').localeCompare(b.t.due ?? '9999'));
-  const top = scored[0].t;
-  return { task: top, next: top.next, reasons: staleReasons(top, { today }) };
-}
-
 const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
     const path = url.pathname;
     if (path === '/api/tasks') {
-      const tasks = listTasks(vaultDir);
+      const tasks = listTasks(vaultDir).map(t => ({ ...t, reasons: staleReasons(t) }));
       return send(res, 200, { tasks, vault: vaultDir });
     }
     if (path === '/api/next') {
       const tasks = listTasks(vaultDir);
-      return send(res, 200, { next: nextAction(tasks) });
+      return send(res, 200, { next: pickNextAction(tasks) });
     }
     if (path === '/api/stale') {
       const tasks = listTasks(vaultDir);
