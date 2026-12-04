@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { run } from '../cli/src/index.js';
@@ -64,5 +64,17 @@ describe('CLI', () => {
     const code = run(['next', '--vault', dir], out);
     expect(code).toBe(0);
     expect(lines.join('\n')).toMatch(/Next action:/);
+  });
+});
+
+describe('vault root resolution', () => {
+  it('resolves a vault root containing tasks/ subfolder', () => {
+    const root = mkdtempSync(join(tmpdir(), 'tasktrail-root-'));
+    const tasksDir = join(root, 'tasks');
+    mkdirSync(tasksDir, { recursive: true });
+    run(['add', 'Root task', '--next', 'Do it', '--vault', root], () => {});
+    const out: string[] = [];
+    run(['list', '--vault', root], s => out.push(s));
+    expect(out.join('\n')).toContain('Root task');
   });
 });

@@ -3,12 +3,12 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, extname, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { listTasks, staleTasks, staleReasons, pickNextAction, addEvidence, setOwner, findTask } from '../dist/core/src/index.js';
+import { listTasks, staleTasks, staleReasons, pickNextAction, addEvidence, setOwner, findTask, resolveVaultDir } from '../dist/core/src/index.js';
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
 const root = join(__dirname, '..');
 const distDir = join(__dirname, 'dist');
-const vaultDir = process.env.VAULT_DIR || join(root, 'tasks');
+const vaultDir = resolveVaultDir(process.env.VAULT_DIR || join(root, 'tasks'));
 const port = Number(process.env.PORT || 4173);
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.ico': 'image/x-icon' };

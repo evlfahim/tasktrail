@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { addTask, listTasks, findTask, saveTask, doneTask, cancelTask, reopenTask, staleTasks, staleReasons, exportVaultToFile, importVault, addEvidence, setOwner, Task } from '../../core/src/index.js';
+import { addTask, listTasks, findTask, saveTask, doneTask, cancelTask, reopenTask, staleTasks, staleReasons, exportVaultToFile, importVault, addEvidence, setOwner, resolveVaultDir, Task } from '../../core/src/index.js';
 
 function parseArgs(argv: string[]): { cmd: string; args: string[]; flags: Record<string, string> } {
   const args: string[] = [];
@@ -17,7 +17,7 @@ function parseArgs(argv: string[]): { cmd: string; args: string[]; flags: Record
 }
 
 function vaultDir(flags: Record<string, string>): string {
-  return flags.vault ?? process.env.TASKTRAIL_VAULT ?? './tasks';
+  return resolveVaultDir(flags.vault ?? process.env.TASKTRAIL_VAULT ?? './tasks');
 }
 
 function fmtTask(t: Task): string {

@@ -70,7 +70,7 @@ npm run cli -- stale
 
 Expected: `next` prints the single next action (e.g. "Approve or request changes" for the overdue PR review), and `stale` flags the overdue task. To try the web UI against the same vault: `npm run web`, then open http://127.0.0.1:4173.
 
-To use your own vault, point the CLI/web/plugin at any folder of markdown task notes (`--vault <dir>`, `TASKTRAIL_VAULT`, or `VAULT_DIR`). Each note is a markdown file with YAML frontmatter:
+To use your own vault, point the CLI/web/plugin at a vault root or a tasks folder (`--vault <dir>`, `TASKTRAIL_VAULT`, or `VAULT_DIR`). If the given directory contains a `tasks/` subfolder, that subfolder is used as the task folder; otherwise the directory itself is used. Each note is a markdown file with YAML frontmatter:
 
 ```markdown
 ---

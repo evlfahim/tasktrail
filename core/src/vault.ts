@@ -38,3 +38,9 @@ export function addTask(dir: string, partial: { title: string; next: string; own
   saveTask(dir, task);
   return task;
 }
+
+export function resolveVaultDir(dir: string): string {
+  const tasks = join(dir, 'tasks');
+  if (existsSync(tasks)) return tasks;
+  return dir;
+}
