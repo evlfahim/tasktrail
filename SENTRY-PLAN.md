@@ -27,7 +27,7 @@ TypeScript + Node (core library, zero runtime deps) + Vite/React local web UI + 
 Wrap the core package as an Obsidian plugin: main.js imports the compiled core, registers a 'TaskTrail: Next action' command and a sidebar view rendering the same board; vault task folder stays the source of truth, no build step required at runtime
 
 ## Steps
-- [ ] 1. Init project: npm init, TypeScript, Vitest, folder layout (core/, cli/, web/), npm test green
+- [x] 1. Init project: npm init, TypeScript, Vitest, folder layout (core/, cli/, web/), npm test green
 - [ ] 2. Implement core domain model (Task, Evidence, Status) and markdown parser/serializer with tests
 - [ ] 3. Implement CLI commands add/list/show/next with tests
 - [ ] 4. Implement done/cancel/reopen with evidence-or-decision requirement and tests

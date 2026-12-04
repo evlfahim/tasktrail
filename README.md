@@ -1,0 +1,16 @@
+# TaskTrail
+
+Local-first task trail: every task links to evidence, owner, due date and stale status, and always ends in exactly one next action.
+
+## Layout
+- `core/` — framework-free TypeScript domain library (zero runtime deps)
+- `cli/` — CLI (node:util/readline)
+- `web/` — local web dashboard (Vite/React)
+- `tests/` — Vitest suite
+
+## Commands
+- `npm install`
+- `npm test` — run tests
+- `npm run build` — compile TypeScript to `dist/`
+- `npm run typecheck` — typecheck
+- `npm run cli` — run the CLI from source build

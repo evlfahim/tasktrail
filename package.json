@@ -1,0 +1,22 @@
+{
+  "name": "tasktrail",
+  "version": "0.1.0",
+  "description": "Local-first task trail linking task, evidence, owner, due date and stale status",
+  "type": "module",
+  "private": true,
+  "bin": {
+    "tasktrail": "dist/cli/src/index.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "cli": "node dist/cli/src/index.js"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
