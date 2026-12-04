@@ -1,0 +1,1 @@
+- 2026-12-04 21:34 Step 1 done: Initialized TaskTrail project: package.json (ESM, bin, scripts), tsconfig.json (strict, NodeNext, types: node), vitest.config.ts, folder layout core/ cli/ web/ tests/, smoke test + core stub + CLI stub. npm test green (1/1), typecheck and build pass, CLI runs from dist. README.md added with layout and commands.
