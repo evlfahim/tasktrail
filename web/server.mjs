@@ -58,7 +58,9 @@ const server = createServer(async (req, res) => {
     const ownerMatch = path.match(/^\/api\/tasks\/([^/]+)\/owner$/);
     if (ownerMatch && req.method === 'POST') {
       const body = await readBody(req);
-      const t = setOwner(vaultDir, decodeURIComponent(ownerMatch[1]), body.owner || '');
+      const owner = typeof body.owner === 'string' ? body.owner.trim() : '';
+      if (!owner) return send(res, 400, { error: 'Owner must be a non-empty string' });
+      const t = setOwner(vaultDir, decodeURIComponent(ownerMatch[1]), owner);
       return send(res, 200, { task: t });
     }
     if (path === '/api/health') return send(res, 200, { ok: true, vault: vaultDir });
