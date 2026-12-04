@@ -16,7 +16,7 @@ Local-first task trail: every task links to evidence, owner, due date and stale 
 - `npm run cli` — run the CLI from source build
 
 ## CLI
-`tasktrail <add|list|show|next|done|cancel|reopen>` — every command prints the single next action.
+`tasktrail <add|list|show|next|done|cancel|reopen|stale>` — every command prints the single next action.
 - `tasktrail add "<title>" --next "<action>" [--owner X] [--due YYYY-MM-DD] [--project X] [--waiting-on X] [--vault dir]`
 - `tasktrail list [--status open] [--owner X] [--vault dir]`
 - `tasktrail show <id|title-query> [--vault dir]`
@@ -24,5 +24,6 @@ Local-first task trail: every task links to evidence, owner, due date and stale 
 - `tasktrail done <id|title> --evidence "file:path"|"url:..."|"note:..." [--vault dir]` — closure requires evidence
 - `tasktrail cancel <id|title> --reason "..." [--vault dir]` — closure requires a recorded decision
 - `tasktrail reopen <id|title> [--vault dir]`
+- `tasktrail stale [--stale-days N] [--vault dir]` — lists open tasks that are overdue, untouched for N days (default 7), or waiting on an owner
 
 Vault defaults to `./tasks` or `$TASKTRAIL_VAULT`.

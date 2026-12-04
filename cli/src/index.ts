@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { addTask, listTasks, findTask, saveTask, doneTask, cancelTask, reopenTask, Task } from '../../core/src/index.js';
+import { addTask, listTasks, findTask, saveTask, doneTask, cancelTask, reopenTask, staleTasks, staleReasons, Task } from '../../core/src/index.js';
 
 function parseArgs(argv: string[]): { cmd: string; args: string[]; flags: Record<string, string> } {
   const args: string[] = [];
@@ -102,6 +102,15 @@ export function run(argv: string[], out: (s: string) => void = console.log): num
           return 0;
         } catch (e) { out(`Error: ${e instanceof Error ? e.message : String(e)}`); return 1; }
       }
+      case 'stale': {
+        const tasks = listTasks(dir);
+        const stale = staleTasks(tasks, { staleDays: flags['stale-days'] ? Number(flags['stale-days']) : undefined });
+        if (stale.length === 0) { out('(no stale tasks)'); out(nextActionLine(null)); return 0; }
+        for (const { task, reasons } of stale) out(`${fmtTask(task)}  [${reasons.join('; ')}]`);
+        const open = tasks.filter(t => t.status === 'open');
+        out(nextActionLine(open[0] ?? null));
+        return 0;
+      }
       case 'next': {
         const tasks = listTasks(dir).filter(t => t.status === 'open');
         const t = tasks[0] ?? null;
@@ -111,7 +120,7 @@ export function run(argv: string[], out: (s: string) => void = console.log): num
         return 0;
       }
       default:
-        out('Usage: tasktrail <add|list|show|next|done|cancel|reopen> [args] [--vault dir]');
+        out('Usage: tasktrail <add|list|show|next|done|cancel|reopen|stale> [args] [--vault dir]');
         return 1;
     }
   } catch (err) {
