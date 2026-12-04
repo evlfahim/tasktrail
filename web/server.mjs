@@ -48,7 +48,11 @@ const server = createServer(async (req, res) => {
     const evMatch = path.match(/^\/api\/tasks\/([^/]+)\/evidence$/);
     if (evMatch && req.method === 'POST') {
       const body = await readBody(req);
-      const t = addEvidence(vaultDir, decodeURIComponent(evMatch[1]), body.ref || '');
+      let ref = '';
+      if (body.kind && body.ref) ref = `${body.kind}:${body.ref}`;
+      else if (body.ref) ref = body.ref;
+      if (!ref) return send(res, 400, { error: 'Evidence must be {"kind":"file|url|note","ref":"..."} or {"ref":"<kind>:<ref>"}' });
+      const t = addEvidence(vaultDir, decodeURIComponent(evMatch[1]), ref);
       return send(res, 200, { task: t });
     }
     const ownerMatch = path.match(/^\/api\/tasks\/([^/]+)\/owner$/);

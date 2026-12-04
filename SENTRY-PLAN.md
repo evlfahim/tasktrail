@@ -39,7 +39,7 @@ Wrap the core package as an Obsidian plugin: main.js imports the compiled core, 
 - [x] 10. Add stale badges and due-date sorting to web UI; verify with sample vault
 - [x] 11. Package core as a plugin-ready module; add Obsidian plugin skeleton (manifest.json, main.js, styles.css)
 - [x] 12. Write README: how to run CLI/web, how to install as Obsidian plugin, sample vault
-- [ ] 13. Unify evidence POST contract (accept {kind,ref} or document {ref}) and align README/API docs
+- [x] 13. Unify evidence POST contract (accept {kind,ref} or document {ref}) and align README/API docs
 - [ ] 14. Make --vault/VAULT_DIR resolve a vault root by finding the tasks/ subfolder (or document clearly)
 - [ ] 15. Make show exit non-zero on missing task like other commands
 - [ ] 16. Validate non-empty owner in web POST /api/tasks/:id/owner
