@@ -13,3 +13,4 @@ export function createCore(): TaskTrailCore {
 export * from './vault.js';
 export * from './lifecycle.js';
 export * from './stale.js';
+export * from './export.js';

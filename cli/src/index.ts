@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { addTask, listTasks, findTask, saveTask, doneTask, cancelTask, reopenTask, staleTasks, staleReasons, Task } from '../../core/src/index.js';
+import { addTask, listTasks, findTask, saveTask, doneTask, cancelTask, reopenTask, staleTasks, staleReasons, exportVaultToFile, importVault, Task } from '../../core/src/index.js';
 
 function parseArgs(argv: string[]): { cmd: string; args: string[]; flags: Record<string, string> } {
   const args: string[] = [];
@@ -111,6 +111,22 @@ export function run(argv: string[], out: (s: string) => void = console.log): num
         out(nextActionLine(open[0] ?? null));
         return 0;
       }
+      case 'export': {
+        const file = args[0] ?? flags.out;
+        if (!file) { out('Usage: tasktrail export <file.json>'); return 1; }
+        exportVaultToFile(dir, file);
+        out(`Exported ${listTasks(dir).length} tasks to ${file}`);
+        out(nextActionLine(listTasks(dir).filter(t => t.status === 'open')[0] ?? null));
+        return 0;
+      }
+      case 'import': {
+        const file = args[0] ?? flags.in;
+        if (!file) { out('Usage: tasktrail import <file.json> [--overwrite]'); return 1; }
+        const r = importVault(dir, file, { overwrite: flags.overwrite === 'true' || flags.overwrite === '1' });
+        out(`Imported ${r.imported} tasks (${r.skipped} skipped)`);
+        out(nextActionLine(listTasks(dir).filter(t => t.status === 'open')[0] ?? null));
+        return 0;
+      }
       case 'next': {
         const tasks = listTasks(dir).filter(t => t.status === 'open');
         const t = tasks[0] ?? null;
@@ -120,7 +136,7 @@ export function run(argv: string[], out: (s: string) => void = console.log): num
         return 0;
       }
       default:
-        out('Usage: tasktrail <add|list|show|next|done|cancel|reopen|stale> [args] [--vault dir]');
+        out('Usage: tasktrail <add|list|show|next|done|cancel|reopen|stale|export|import> [args] [--vault dir]');
         return 1;
     }
   } catch (err) {
