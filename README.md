@@ -57,3 +57,42 @@ Copy `plugin/main.js`, `plugin/manifest.json` and `plugin/styles.css` into your 
 - Command palette: **TaskTrail: Next action** (or ribbon icon) — shows the single next action as a notice.
 - Sidebar view "TaskTrail" — hero panel with the next action plus the open-task list with stale badges.
 - Tasks are read from the vault's `tasks/` folder (same layout as the CLI/web).
+
+## Sample vault
+
+The repo ships a sample vault in `tasks/` with three open tasks (one overdue, one due soon, one without a due date):
+
+```bash
+npm run cli -- list
+npm run cli -- next
+npm run cli -- stale
+```
+
+Expected: `next` prints the single next action (e.g. "Approve or request changes" for the overdue PR review), and `stale` flags the overdue task. To try the web UI against the same vault: `npm run web`, then open http://127.0.0.1:4173.
+
+To use your own vault, point the CLI/web/plugin at any folder of markdown task notes (`--vault <dir>`, `TASKTRAIL_VAULT`, or `VAULT_DIR`). Each note is a markdown file with YAML frontmatter:
+
+```markdown
+---
+id: task-...
+title: Review PR #42
+status: open
+owner: bob
+due: 2026-11-01
+project: launch
+next: Approve or request changes
+created: 2026-12-04
+updated: 2026-12-04
+---
+```
+
+Evidence is recorded via `tasktrail done <id> --evidence "file:path"` or `tasktrail evidence <id> "url:..."`; evidence links live in the note body / frontmatter and are shown on the web card.
+
+## Obsidian plugin install (summary)
+
+1. `npm run plugin:build`
+2. Copy `plugin/main.js`, `plugin/manifest.json`, `plugin/styles.css` into `<vault>/.obsidian/plugins/tasktrail/`
+3. Enable "TaskTrail" in Settings → Community plugins
+4. Use the ribbon icon / command palette ("TaskTrail: Next action") or the TaskTrail sidebar view
+
+The vault's `tasks/` folder is the source of truth; no build step is required at runtime.
