@@ -38,4 +38,4 @@ Vault defaults to `./tasks` or `$TASKTRAIL_VAULT`.
 npm run web   # builds core + web, serves on http://127.0.0.1:4173
 ```
 
-Shows a board of tasks (status pills, owner, due date, project, stale badges, evidence), filters by status/owner/project/stale, and a one-next-action hero panel. API: `/api/tasks`, `/api/next`, `/api/stale`, `POST /api/tasks/:id/evidence`, `POST /api/tasks/:id/owner`. Cards have inline owner/evidence editors. Vault defaults to `./tasks` (override with `VAULT_DIR`).
+Shows a board of tasks (status pills, owner, due date, project, stale badges, evidence), filters by status/owner/project/stale, due-date/stale/title sorting, color-coded stale badges (overdue/untouched/waiting) and a one-next-action hero panel. API: `/api/tasks`, `/api/next`, `/api/stale`, `POST /api/tasks/:id/evidence`, `POST /api/tasks/:id/owner`. Cards have inline owner/evidence editors. Vault defaults to `./tasks` (override with `VAULT_DIR`).

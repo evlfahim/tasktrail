@@ -36,6 +36,6 @@ Wrap the core package as an Obsidian plugin: main.js imports the compiled core, 
 - [x] 7. Build local web dashboard (localhost server + Vite/React) showing board, filters, and one-next-action hero
 - [x] 8. Wire web UI to core via a tiny local API; verify list/filter/next in browser
 - [x] 9. Add evidence linking (file paths/URLs) and owner assignment to CLI and web
-- [ ] 10. Add stale badges and due-date sorting to web UI; verify with sample vault
+- [x] 10. Add stale badges and due-date sorting to web UI; verify with sample vault
 - [ ] 11. Package core as a plugin-ready module; add Obsidian plugin skeleton (manifest.json, main.js, styles.css)
 - [ ] 12. Write README: how to run CLI/web, how to install as Obsidian plugin, sample vault

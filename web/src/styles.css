@@ -37,3 +37,8 @@ header h1 { font-size: 28px; margin: 0; letter-spacing: -0.5px; }
 .edit-row { display: flex; gap: 6px; flex-wrap: wrap; }
 .edit-row input { flex: 1 1 120px; background: #0f141d; border: 1px solid #2a3550; color: #e6e8ee; border-radius: 6px; padding: 6px 8px; font-size: 12px; }
 .edit-row input:focus { outline: none; border-color: #7fd1a8; }
+.badge.overdue { background: #3a1d1d; color: #ff9d9d; }
+.badge.untouched { background: #2a2a1d; color: #e0d27a; }
+.badge.waiting { background: #1d2a3a; color: #8fb8ff; }
+.badge.stale { background: #3a2a1d; color: #f0b27a; }
+.card.overdue { border-color: #6b2b2b; }

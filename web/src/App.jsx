@@ -12,6 +12,7 @@ export default function App() {
   const [filterProject, setFilterProject] = useState('');
   const [filterStale, setFilterStale] = useState(false);
   const [filterStatus, setFilterStatus] = useState('open');
+  const [sortMode, setSortMode] = useState('due');
   const [edits, setEdits] = useState({});
   const [msg, setMsg] = useState(null);
 
@@ -36,7 +37,22 @@ export default function App() {
     if (filterProject && task.project !== filterProject) return false;
     if (filterStale && (task.reasons || []).length === 0) return false;
     return true;
-  }).sort((a, b) => (a.due ?? '9999').localeCompare(b.due ?? '9999'));
+  }).sort((a, b) => {
+    if (sortMode === 'stale') {
+      const ra = (a.reasons || []).length, rb = (b.reasons || []).length;
+      if (ra !== rb) return rb - ra;
+      return (a.due ?? '9999').localeCompare(b.due ?? '9999');
+    }
+    if (sortMode === 'title') return a.title.localeCompare(b.title);
+    return (a.due ?? '9999').localeCompare(b.due ?? '9999');
+  });
+
+  function reasonClass(r) {
+    if (/^overdue/.test(r)) return 'badge overdue';
+    if (/^untouched/.test(r)) return 'badge untouched';
+    if (/^waiting/.test(r)) return 'badge waiting';
+    return 'badge stale';
+  }
 
   return (
     <div className="app">
@@ -51,7 +67,7 @@ export default function App() {
             <div className="hero-label">One next action</div>
             <div className="hero-next">{next.next}</div>
             <div className="hero-task">{next.task.title}{next.task.owner ? ` · ${next.task.owner}` : ''}{next.task.due ? ` · due ${next.task.due}` : ''}</div>
-            {next.reasons?.length > 0 && <div className="hero-reasons">{next.reasons.map((r, i) => <span key={i} className="badge stale">{r}</span>)}</div>}
+            {next.reasons?.length > 0 && <div className="hero-reasons">{next.reasons.map((r, i) => <span key={i} className={reasonClass(r)}>{r}</span>)}</div>}
           </>
         ) : (
           <div className="hero-empty">No open tasks — the trail is clear.</div>
@@ -78,6 +94,11 @@ export default function App() {
           {projects.map(p => <option key={p} value={p}>{p}</option>)}
         </select>
         <label className="checkbox"><input type="checkbox" checked={filterStale} onChange={e => setFilterStale(e.target.checked)} /> Stale only</label>
+        <select value={sortMode} onChange={e => setSortMode(e.target.value)} title="Sort">
+          <option value="due">Sort: due date</option>
+          <option value="stale">Sort: stale first</option>
+          <option value="title">Sort: title</option>
+        </select>
         <span className="count">{filtered.length} task{filtered.length === 1 ? '' : 's'}</span>
       </section>
 
@@ -85,7 +106,7 @@ export default function App() {
         {filtered.map(task => {
           const reasons = task.reasons || [];
           return (
-            <article key={task.id} className={`card status-${task.status}`}>
+            <article key={task.id} className={`card status-${task.status}${task.due && task.due < t && task.status === 'open' ? ' overdue' : ''}`}>
               <div className="card-top">
                 <span className={`status-pill ${task.status}`}>{task.status}</span>
                 {task.project && <span className="project">{task.project}</span>}
@@ -97,7 +118,7 @@ export default function App() {
                 {task.waitingOn && <span>⏳ waiting on {task.waitingOn}</span>}
               </div>
               <div className="next-line"><strong>Next:</strong> {task.next}</div>
-              {reasons.length > 0 && <div className="badges">{reasons.map((r, i) => <span key={i} className="badge stale">{r}</span>)}</div>}
+              {reasons.length > 0 && <div className="badges">{reasons.map((r, i) => <span key={i} className={reasonClass(r)}>{r}</span>)}</div>}
               {task.evidence?.length > 0 && <div className="evidence">{task.evidence.map((e, i) => <span key={i} className="ev">{e.kind}: {e.ref}</span>)}</div>}
               <div className="edit-row">
                 <input placeholder="owner" defaultValue={task.owner || ''} onBlur={e => { if (e.target.value !== (task.owner || '')) setOwner(task, e.target.value); }} />
