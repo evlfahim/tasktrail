@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, extname, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { listTasks, staleTasks, staleReasons, pickNextAction } from '../dist/core/src/index.js';
+import { listTasks, staleTasks, staleReasons, pickNextAction, addEvidence, setOwner, findTask } from '../dist/core/src/index.js';
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
 const root = join(__dirname, '..');
@@ -17,6 +17,15 @@ function send(res, status, body, type = 'application/json') {
   const data = Buffer.isBuffer(body) ? body : (typeof body === 'string' ? body : JSON.stringify(body));
   res.writeHead(status, { 'Content-Type': type, 'Access-Control-Allow-Origin': '*' });
   res.end(data);
+}
+
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    let data = '';
+    req.on('data', c => { data += c; if (data.length > 1e6) reject(new Error('too large')); });
+    req.on('end', () => { try { resolve(data ? JSON.parse(data) : {}); } catch { resolve({}); } });
+    req.on('error', reject);
+  });
 }
 
 const server = createServer(async (req, res) => {
@@ -35,6 +44,18 @@ const server = createServer(async (req, res) => {
       const tasks = listTasks(vaultDir);
       const stale = staleTasks(tasks).map(x => ({ id: x.task.id, title: x.task.title, reasons: x.reasons }));
       return send(res, 200, { stale });
+    }
+    const evMatch = path.match(/^\/api\/tasks\/([^/]+)\/evidence$/);
+    if (evMatch && req.method === 'POST') {
+      const body = await readBody(req);
+      const t = addEvidence(vaultDir, decodeURIComponent(evMatch[1]), body.ref || '');
+      return send(res, 200, { task: t });
+    }
+    const ownerMatch = path.match(/^\/api\/tasks\/([^/]+)\/owner$/);
+    if (ownerMatch && req.method === 'POST') {
+      const body = await readBody(req);
+      const t = setOwner(vaultDir, decodeURIComponent(ownerMatch[1]), body.owner || '');
+      return send(res, 200, { task: t });
     }
     if (path === '/api/health') return send(res, 200, { ok: true, vault: vaultDir });
     // static

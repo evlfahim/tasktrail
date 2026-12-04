@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 
+async function post(url, body) { const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.statusText); return r.json(); }
+
 const today = () => new Date().toISOString().slice(0, 10);
 
 export default function App() {
@@ -10,6 +12,14 @@ export default function App() {
   const [filterProject, setFilterProject] = useState('');
   const [filterStale, setFilterStale] = useState(false);
   const [filterStatus, setFilterStatus] = useState('open');
+  const [edits, setEdits] = useState({});
+  const [msg, setMsg] = useState(null);
+
+  async function reload() { const d = await fetch('/api/tasks').then(r => r.json()); setTasks(d.tasks || []); const n = await fetch('/api/next').then(r => r.json()); setNext(n.next); }
+
+  async function setOwner(task, owner) { if (!owner.trim()) return; try { await post(`/api/tasks/${encodeURIComponent(task.id)}/owner`, { owner }); await reload(); } catch (e) { setMsg(String(e.message || e)); } }
+
+  async function addEvidence(task, ref) { if (!ref.trim()) return; try { await post(`/api/tasks/${encodeURIComponent(task.id)}/evidence`, { ref }); await reload(); } catch (e) { setMsg(String(e.message || e)); } }
 
   useEffect(() => {
     fetch('/api/tasks').then(r => r.json()).then(d => setTasks(d.tasks || [])).catch(e => setError(String(e)));
@@ -49,6 +59,7 @@ export default function App() {
       </section>
 
       {error && <div className="error">{error}</div>}
+      {msg && <div className="error">{msg} <button onClick={() => setMsg(null)}>dismiss</button></div>}
 
       <section className="filters">
         <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
@@ -88,6 +99,10 @@ export default function App() {
               <div className="next-line"><strong>Next:</strong> {task.next}</div>
               {reasons.length > 0 && <div className="badges">{reasons.map((r, i) => <span key={i} className="badge stale">{r}</span>)}</div>}
               {task.evidence?.length > 0 && <div className="evidence">{task.evidence.map((e, i) => <span key={i} className="ev">{e.kind}: {e.ref}</span>)}</div>}
+              <div className="edit-row">
+                <input placeholder="owner" defaultValue={task.owner || ''} onBlur={e => { if (e.target.value !== (task.owner || '')) setOwner(task, e.target.value); }} />
+                <input placeholder="evidence: file:path / url:https://..." onKeyDown={e => { if (e.key === 'Enter' && e.target.value.trim()) { addEvidence(task, e.target.value.trim()); e.target.value = ''; } }} />
+              </div>
             </article>
           );
         })}

@@ -26,6 +26,8 @@ Local-first task trail: every task links to evidence, owner, due date and stale 
 - `tasktrail reopen <id|title> [--vault dir]`
 - `tasktrail export <file.json> [--vault dir]` — writes a versioned JSON snapshot of the vault
 - `tasktrail import <file.json> [--overwrite] [--vault dir]` — imports tasks (skips duplicates/invalid entries unless --overwrite)
+- `tasktrail evidence <id|title> "<kind>:<ref>" [--vault dir]` — add evidence (file/url/note)
+- `tasktrail owner <id|title> <owner> [--vault dir]` — set owner
 - `tasktrail stale [--stale-days N] [--vault dir]` — lists open tasks that are overdue, untouched for N days (default 7), or waiting on an owner
 
 Vault defaults to `./tasks` or `$TASKTRAIL_VAULT`.
@@ -36,4 +38,4 @@ Vault defaults to `./tasks` or `$TASKTRAIL_VAULT`.
 npm run web   # builds core + web, serves on http://127.0.0.1:4173
 ```
 
-Shows a board of tasks (status pills, owner, due date, project, stale badges, evidence), filters by status/owner/project/stale, and a one-next-action hero panel. API: `/api/tasks`, `/api/next`, `/api/stale`. Vault defaults to `./tasks` (override with `VAULT_DIR`).
+Shows a board of tasks (status pills, owner, due date, project, stale badges, evidence), filters by status/owner/project/stale, and a one-next-action hero panel. API: `/api/tasks`, `/api/next`, `/api/stale`, `POST /api/tasks/:id/evidence`, `POST /api/tasks/:id/owner`. Cards have inline owner/evidence editors. Vault defaults to `./tasks` (override with `VAULT_DIR`).

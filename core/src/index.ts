@@ -15,3 +15,4 @@ export * from './lifecycle.js';
 export * from './stale.js';
 export * from './export.js';
 export * from './next.js';
+export * from './edit.js';

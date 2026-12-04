@@ -34,3 +34,6 @@ header h1 { font-size: 28px; margin: 0; letter-spacing: -0.5px; }
 .evidence { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: #7f8aa3; }
 .ev { word-break: break-all; }
 .empty { grid-column: 1/-1; text-align: center; color: #8b93a7; padding: 40px 0; }
+.edit-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.edit-row input { flex: 1 1 120px; background: #0f141d; border: 1px solid #2a3550; color: #e6e8ee; border-radius: 6px; padding: 6px 8px; font-size: 12px; }
+.edit-row input:focus { outline: none; border-color: #7fd1a8; }

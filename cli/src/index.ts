@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { addTask, listTasks, findTask, saveTask, doneTask, cancelTask, reopenTask, staleTasks, staleReasons, exportVaultToFile, importVault, Task } from '../../core/src/index.js';
+import { addTask, listTasks, findTask, saveTask, doneTask, cancelTask, reopenTask, staleTasks, staleReasons, exportVaultToFile, importVault, addEvidence, setOwner, Task } from '../../core/src/index.js';
 
 function parseArgs(argv: string[]): { cmd: string; args: string[]; flags: Record<string, string> } {
   const args: string[] = [];
@@ -127,6 +127,30 @@ export function run(argv: string[], out: (s: string) => void = console.log): num
         out(nextActionLine(listTasks(dir).filter(t => t.status === 'open')[0] ?? null));
         return 0;
       }
+      case 'evidence': {
+        const q = args[0];
+        const ref = args.slice(1).join(' ').trim();
+        if (!q || !ref) { out('Usage: tasktrail evidence <id|title> "<kind>:<ref>"'); return 1; }
+        try {
+          const t = addEvidence(dir, q, ref);
+          out(`Evidence added: ${ref}`);
+          out(fmtTask(t));
+          out(nextActionLine(t));
+          return 0;
+        } catch (e) { out(`Error: ${e instanceof Error ? e.message : String(e)}`); return 1; }
+      }
+      case 'owner': {
+        const q = args[0];
+        const owner = args.slice(1).join(' ').trim();
+        if (!q || !owner) { out('Usage: tasktrail owner <id|title> <owner>'); return 1; }
+        try {
+          const t = setOwner(dir, q, owner);
+          out(`Owner set: ${t.owner}`);
+          out(fmtTask(t));
+          out(nextActionLine(t));
+          return 0;
+        } catch (e) { out(`Error: ${e instanceof Error ? e.message : String(e)}`); return 1; }
+      }
       case 'next': {
         const tasks = listTasks(dir).filter(t => t.status === 'open');
         const t = tasks[0] ?? null;
@@ -136,7 +160,7 @@ export function run(argv: string[], out: (s: string) => void = console.log): num
         return 0;
       }
       default:
-        out('Usage: tasktrail <add|list|show|next|done|cancel|reopen|stale|export|import> [args] [--vault dir]');
+        out('Usage: tasktrail <add|list|show|next|done|cancel|reopen|stale|export|import|evidence|owner> [args] [--vault dir]');
         return 1;
     }
   } catch (err) {
