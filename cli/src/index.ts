@@ -1,5 +1,92 @@
 #!/usr/bin/env node
-import { createCore } from '../../core/src/index.js';
+import { addTask, listTasks, findTask, saveTask, Task } from '../../core/src/index.js';
 
-const core = createCore();
-console.log(`tasktrail core v${core.version}`);
+function parseArgs(argv: string[]): { cmd: string; args: string[]; flags: Record<string, string> } {
+  const args: string[] = [];
+  const flags: Record<string, string> = {};
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a.startsWith('--')) {
+      const key = a.slice(2);
+      const next = argv[i + 1];
+      if (next !== undefined && !next.startsWith('--')) { flags[key] = next; i++; }
+      else flags[key] = 'true';
+    } else args.push(a);
+  }
+  return { cmd: args.shift() ?? '', args, flags };
+}
+
+function vaultDir(flags: Record<string, string>): string {
+  return flags.vault ?? process.env.TASKTRAIL_VAULT ?? './tasks';
+}
+
+function fmtTask(t: Task): string {
+  const bits = [`[${t.status}] ${t.title}`];
+  if (t.owner) bits.push(`owner:${t.owner}`);
+  if (t.due) bits.push(`due:${t.due}`);
+  if (t.project) bits.push(`project:${t.project}`);
+  if (t.waitingOn) bits.push(`waiting-on:${t.waitingOn}`);
+  return bits.join('  ');
+}
+
+function nextActionLine(t: Task | null): string {
+  return t ? `Next action: ${t.next}` : 'Next action: (no tasks — add one with: tasktrail add "<title>" --next "<action>")';
+}
+
+export function run(argv: string[], out: (s: string) => void = console.log): number {
+  const { cmd, args, flags } = parseArgs(argv);
+  const dir = vaultDir(flags);
+  try {
+    switch (cmd) {
+      case 'add': {
+        const title = args.join(' ').trim();
+        if (!title) { out('Usage: tasktrail add "<title>" --next "<action>" [--owner X] [--due YYYY-MM-DD] [--project X] [--waiting-on X]'); return 1; }
+        const next = flags.next;
+        if (!next) { out('Error: --next "<action>" is required'); return 1; }
+        const t = addTask(dir, { title, next, owner: flags.owner, due: flags.due, project: flags.project, waitingOn: flags['waiting-on'] });
+        out(`Added: ${fmtTask(t)}`);
+        out(nextActionLine(t));
+        return 0;
+      }
+      case 'list': {
+        const tasks = listTasks(dir);
+        const status = flags.status;
+        const owner = flags.owner;
+        const filtered = tasks.filter(t => (!status || t.status === status) && (!owner || t.owner === owner));
+        if (filtered.length === 0) out('(no tasks)');
+        for (const t of filtered) out(fmtTask(t));
+        const open = filtered.filter(t => t.status === 'open');
+        out(nextActionLine(open[0] ?? null));
+        return 0;
+      }
+      case 'show': {
+        const q = args.join(' ').trim();
+        if (!q) { out('Usage: tasktrail show <id|title-query>'); return 1; }
+        const t = findTask(dir, q);
+        if (!t) { out(`No task found matching "${q}"`); return 1; }
+        out(fmtTask(t));
+        if (t.evidence.length) { out('Evidence:'); for (const e of t.evidence) out(`  - ${e.kind}: ${e.ref}`); }
+        if (t.body) out(`\n${t.body}`);
+        out(nextActionLine(t));
+        return 0;
+      }
+      case 'next': {
+        const tasks = listTasks(dir).filter(t => t.status === 'open');
+        const t = tasks[0] ?? null;
+        if (!t) { out(nextActionLine(null)); return 0; }
+        out(fmtTask(t));
+        out(nextActionLine(t));
+        return 0;
+      }
+      default:
+        out('Usage: tasktrail <add|list|show|next> [args] [--vault dir]');
+        return 1;
+    }
+  } catch (err) {
+    out(`Error: ${err instanceof Error ? err.message : String(err)}`);
+    return 1;
+  }
+}
+
+const isMain = process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href;
+if (isMain) process.exit(run(process.argv.slice(2)));

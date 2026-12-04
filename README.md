@@ -14,3 +14,12 @@ Local-first task trail: every task links to evidence, owner, due date and stale 
 - `npm run build` — compile TypeScript to `dist/`
 - `npm run typecheck` — typecheck
 - `npm run cli` — run the CLI from source build
+
+## CLI
+`tasktrail <add|list|show|next>` — every command prints the single next action.
+- `tasktrail add "<title>" --next "<action>" [--owner X] [--due YYYY-MM-DD] [--project X] [--waiting-on X] [--vault dir]`
+- `tasktrail list [--status open] [--owner X] [--vault dir]`
+- `tasktrail show <id|title-query> [--vault dir]`
+- `tasktrail next [--vault dir]`
+
+Vault defaults to `./tasks` or `$TASKTRAIL_VAULT`.
