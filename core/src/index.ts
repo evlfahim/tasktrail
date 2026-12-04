@@ -11,3 +11,4 @@ export function createCore(): TaskTrailCore {
   return { version: CORE_VERSION };
 }
 export * from './vault.js';
+export * from './lifecycle.js';

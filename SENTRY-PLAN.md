@@ -30,7 +30,7 @@ Wrap the core package as an Obsidian plugin: main.js imports the compiled core, 
 - [x] 1. Init project: npm init, TypeScript, Vitest, folder layout (core/, cli/, web/), npm test green
 - [x] 2. Implement core domain model (Task, Evidence, Status) and markdown parser/serializer with tests
 - [x] 3. Implement CLI commands add/list/show/next with tests
-- [ ] 4. Implement done/cancel/reopen with evidence-or-decision requirement and tests
+- [x] 4. Implement done/cancel/reopen with evidence-or-decision requirement and tests
 - [ ] 5. Implement stale detection (overdue, stale-days, waiting-on-owner) with tests
 - [ ] 6. Implement JSON export/import and round-trip test
 - [ ] 7. Build local web dashboard (localhost server + Vite/React) showing board, filters, and one-next-action hero

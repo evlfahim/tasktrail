@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { addTask, listTasks, findTask, saveTask, Task } from '../../core/src/index.js';
+import { addTask, listTasks, findTask, saveTask, doneTask, cancelTask, reopenTask, Task } from '../../core/src/index.js';
 
 function parseArgs(argv: string[]): { cmd: string; args: string[]; flags: Record<string, string> } {
   const args: string[] = [];
@@ -70,6 +70,38 @@ export function run(argv: string[], out: (s: string) => void = console.log): num
         out(nextActionLine(t));
         return 0;
       }
+      case 'done': {
+        const q = args.join(' ').trim();
+        if (!q) { out('Usage: tasktrail done <id|title> [--evidence "file:path"|"url:..."|"note:..."]'); return 1; }
+        try {
+          const t = doneTask(dir, q, { evidence: flags.evidence });
+          out(`Done: ${fmtTask(t)}`);
+          out(nextActionLine(t));
+          return 0;
+        } catch (e) { out(`Error: ${e instanceof Error ? e.message : String(e)}`); return 1; }
+      }
+      case 'cancel': {
+        const q = args.join(' ').trim();
+        if (!q) { out('Usage: tasktrail cancel <id|title> --reason "..."'); return 1; }
+        const reason = flags.reason;
+        if (!reason) { out('Error: --reason "..." is required'); return 1; }
+        try {
+          const t = cancelTask(dir, q, reason);
+          out(`Cancelled: ${fmtTask(t)} (${t.cancelReason})`);
+          out(nextActionLine(t));
+          return 0;
+        } catch (e) { out(`Error: ${e instanceof Error ? e.message : String(e)}`); return 1; }
+      }
+      case 'reopen': {
+        const q = args.join(' ').trim();
+        if (!q) { out('Usage: tasktrail reopen <id|title>'); return 1; }
+        try {
+          const t = reopenTask(dir, q);
+          out(`Reopened: ${fmtTask(t)}`);
+          out(nextActionLine(t));
+          return 0;
+        } catch (e) { out(`Error: ${e instanceof Error ? e.message : String(e)}`); return 1; }
+      }
       case 'next': {
         const tasks = listTasks(dir).filter(t => t.status === 'open');
         const t = tasks[0] ?? null;
@@ -79,7 +111,7 @@ export function run(argv: string[], out: (s: string) => void = console.log): num
         return 0;
       }
       default:
-        out('Usage: tasktrail <add|list|show|next> [args] [--vault dir]');
+        out('Usage: tasktrail <add|list|show|next|done|cancel|reopen> [args] [--vault dir]');
         return 1;
     }
   } catch (err) {
