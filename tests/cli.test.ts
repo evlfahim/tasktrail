@@ -50,6 +50,13 @@ describe('CLI', () => {
     expect(lines.join('\n')).toMatch(/Next action: Tag v1/);
   });
 
+  it('show exits non-zero on missing task', () => {
+    const { lines, out } = capture();
+    const code = run(['show', 'does-not-exist', '--vault', dir], out);
+    expect(code).toBe(1);
+    expect(lines.join('\n')).toMatch(/No task found/);
+  });
+
   it('next prints the first open task', () => {
     run(['add', 'Only task', '--next', 'Do it', '--vault', dir], () => {});
     const { lines, out } = capture();

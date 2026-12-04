@@ -41,5 +41,5 @@ Wrap the core package as an Obsidian plugin: main.js imports the compiled core, 
 - [x] 12. Write README: how to run CLI/web, how to install as Obsidian plugin, sample vault
 - [x] 13. Unify evidence POST contract (accept {kind,ref} or document {ref}) and align README/API docs
 - [x] 14. Make --vault/VAULT_DIR resolve a vault root by finding the tasks/ subfolder (or document clearly)
-- [ ] 15. Make show exit non-zero on missing task like other commands
+- [x] 15. Make show exit non-zero on missing task like other commands
 - [ ] 16. Validate non-empty owner in web POST /api/tasks/:id/owner
